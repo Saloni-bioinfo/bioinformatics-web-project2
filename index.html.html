@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bioinformatics Data Retrieval</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: lavender;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            padding: 20px;
+            width: 70%;
+            margin: auto;
+            border-radius: 10px;
+            border: 2px solid black;
+        }
+
+        input {
+            padding: 10px;
+            width: 60%;
+            border-radius: 5px;
+            border: 1px solid gray;
+        }
+
+        button {
+            padding: 10px 15px;
+            background-color: blue;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: dark;
+        }
+
+        .output {
+            margin-top: 20px;
+            text-align: left;
+            padding: 15px;
+            border: 1px solid gray;
+            border-radius: 5px;
+            background: #f9f9f9;
+        }
+
+        pre {
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <h1>Bioinformatics Data Retrieval (UniProt)</h1>
+        <p>Enter UniProt Protein Accession ID (Example: P69905)</p>
+
+        <input type="text" id="proteinId" placeholder="Enter UniProt ID">
+        <button onclick="fetchProteinData()">Fetch Data</button>
+
+        <div class="output" id="result">
+            <h3>Protein Details will appear here...</h3>
+        </div>
+    </div>
+
+    <script>
+        async function fetchProteinData() {
+            let proteinId = document.getElementById("proteinId").value;
+            let resultDiv = document.getElementById("result");
+
+            if (proteinId === "") {
+                alert("Please enter UniProt ID!");
+                return;
+            }
+
+            resultDiv.innerHTML = "<h3>Loading data...</h3>";
+
+            try {
+                let url = `https://rest.uniprot.org/uniprotkb/${proteinId}.json`;
+
+                let response = await fetch(url);
+
+                if (!response.ok) {
+                    throw new Error("Protein not found! Please check ID.");
+                }
+
+                let data = await response.json();
+
+                let proteinName = data.proteinDescription.recommendedName.fullName.value;
+                let organismName = data.organism.scientificName;
+                let sequence = data.sequence.value;
+                let length = data.sequence.length;
+
+                resultDiv.innerHTML = `
+                    <h2>Protein Retrieved Successfully</h2>
+                    <p><b>Protein Name:</b> ${proteinName}</p>
+                    <p><b>Organism:</b> ${organismName}</p>
+                    <p><b>Sequence Length:</b> ${length}</p>
+                    <p><b>Protein Sequence:</b></p>
+                    <pre>${sequence}</pre>
+                `;
+
+            } catch (error) {
+                resultDiv.innerHTML = `<h3 style="color:red;">Error: ${error.message}</h3>`;
+            }
+        }
+    </script>
+
+</body>
+</html>
